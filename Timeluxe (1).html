@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timeluxe</title>
+<meta name="claude:search" content="Timeluxe is a luxury watch store page with a tilting 3D watch showing the live time. Visitors pick a dial colour, add watches to a cart and copy their order. Deep blue and champagne styling.">
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#e9edf2;--card:#fff;--ink:#12213a;--soft:#4d5b73;--gold:#8a6a2c;--line:#c5cddb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0c1628;--card:#14223b;--ink:#eef1f7;--soft:#a9b5cb;--gold:#d8bd80;--line:#2b3c5c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c1628;--card:#14223b;--ink:#eef1f7;--soft:#a9b5cb;--gold:#d8bd80;--line:#2b3c5c}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif}
+main,header,footer{max-width:1000px;margin:auto;padding:20px}
+h1,h2,.logo{font-family:"Bodoni Moda",Georgia,serif;font-weight:500;line-height:1.1}
+h1{font-size:clamp(2.6rem,7vw,4.6rem)}
+h2{font-size:2rem;margin:48px 0 18px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.7rem}
+a{color:var(--gold)}
+button{font:600 .95rem Figtree,sans-serif;background:var(--ink);color:var(--bg);border:0;border-radius:4px;padding:10px 18px;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:30px;align-items:center}
+.hero p{color:var(--soft);margin:16px 0}
+.stage{perspective:900px;display:grid;place-items:center;padding:40px 0;touch-action:pan-y}
+.watch{--s:260px;--d:#173a6b;width:var(--s);height:var(--s);position:relative;transform-style:preserve-3d;transform:rotateX(14deg) rotateY(-18deg);transition:transform .15s}
+.watch::before{content:"";position:absolute;left:30%;width:40%;top:-22%;height:144%;background:linear-gradient(90deg,#1c120c,#4a3022,#1c120c);border-radius:12px;transform:translateZ(-24px)}
+.case,.dial{position:absolute;border-radius:50%}
+.case{inset:0;background:conic-gradient(#f4e3b5,#8a6a2c,#f4e3b5,#8a6a2c,#f4e3b5);box-shadow:0 25px 40px #0006}
+.dial{inset:7%;background:radial-gradient(circle at 35% 30%,#ffffff40,transparent 60%),var(--d);transform:translateZ(14px)}
+.dial::before{content:"";position:absolute;inset:5%;border-radius:50%;background:repeating-conic-gradient(from -1deg,#fff 0 2deg,#0000 2deg 30deg);mask:radial-gradient(closest-side,#0000 85%,#000 86%);-webkit-mask:radial-gradient(closest-side,#0000 85%,#000 86%)}
+.dial i{position:absolute;left:calc(50% - 2px);bottom:50%;width:4px;border-radius:4px;background:#fff;transform-origin:bottom}
+.h{height:25%}.m{height:36%}.dial i.s{height:40%;width:2px;left:calc(50% - 1px);background:#e8b84f}
+.swatches{display:flex;gap:10px}
+.swatches button{width:34px;height:34px;border-radius:50%;padding:0;border:2px solid var(--line)}
+.swatches button[aria-pressed=true]{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:20px;text-align:center}
+.item .watch{--s:130px;margin:30px auto 46px}
+.item p{color:var(--soft);margin-bottom:10px}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:10px 0}
+li button{padding:2px 10px}
+.total{font-weight:600;margin:14px 0}
+textarea{width:100%;margin-top:12px;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:10px;font:inherit}
+footer{color:var(--soft);margin-top:40px}
+</style>
+</head>
+<body>
+<header><div class="logo">Timeluxe</div><a href="#cart">Cart (<span id="n">0</span>)</a></header>
+<main>
+<section class="hero">
+<div><h1>Time, worn beautifully</h1><p>Classic watches for work, weddings and every day in between. Choose a dial colour and see it on the watch.</p>
+<div class="swatches" id="sw"></div></div>
+<div class="stage" id="stage"><div class="watch" id="hero"></div></div>
+</section>
+<h2>Our watches</h2>
+<div class="grid" id="grid"></div>
+<h2 id="cart">Your cart</h2>
+<ul id="list"></ul>
+<p class="total" id="total"></p>
+<button id="copy">Copy order</button>
+<p id="msg" role="status"></p>
+<textarea id="out" rows="5" hidden aria-label="Your order"></textarea>
+</main>
+<footer>Timeluxe. Sample models and prices.</footer>
+<script>
+const $=id=>document.getElementById(id);
+const face='<div class="case"></div><div class="dial"><i class="h"></i><i class="m"></i><i class="s"></i></div>';
+const items=[["Regent","Midnight blue, leather strap",18500,"#173a6b"],["Marlowe","Emerald green, leather strap",21000,"#14503f"],["Onyx","Black dial, evening style",24500,"#151515"]];
+const money=v=>"Rs. "+v.toLocaleString("en-US");
+let cart=[];
+$("hero").innerHTML=face;
+items.forEach(([name,desc,price,col],k)=>{
+ const d=document.createElement("div");d.className="item";
+ d.innerHTML=`<div class="watch" style="--d:${col}">${face}</div><h3>${name}</h3><p>${desc}<br>${money(price)}</p><button>Add to cart</button>`;
+ d.querySelector("button").onclick=()=>{cart.push(k);draw()};
+ $("grid").append(d);
+ const b=document.createElement("button");b.style.background=col;b.setAttribute("aria-label",name+" dial");b.setAttribute("aria-pressed",k==0);
+ b.onclick=()=>{$("hero").style.setProperty("--d",col);[...$("sw").children].forEach(x=>x.setAttribute("aria-pressed",x==b))};
+ $("sw").append(b);
+});
+function draw(){
+ $("n").textContent=cart.length;$("list").innerHTML="";$("out").hidden=true;$("msg").textContent="";
+ cart.forEach((k,i)=>{const li=document.createElement("li");li.innerHTML=`<span>${items[k][0]}, ${money(items[k][2])}</span><button>Remove</button>`;li.querySelector("button").onclick=()=>{cart.splice(i,1);draw()};$("list").append(li)});
+ $("total").textContent=cart.length?"Total: "+money(cart.reduce((a,k)=>a+items[k][2],0)):"Your cart is empty. Add a watch above.";
+ $("copy").hidden=!cart.length;
+}
+$("copy").onclick=async()=>{
+ const t="Timeluxe order\n"+cart.map(k=>items[k][0]+" - "+money(items[k][2])).join("\n")+"\n"+$("total").textContent;
+ try{await navigator.clipboard.writeText(t);$("msg").textContent="Order copied."}
+ catch(e){$("out").value=t;$("out").hidden=false;$("out").select();$("msg").textContent="Select and copy your order below."}
+};
+draw();
+const st=$("stage");
+st.onpointermove=e=>{if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const r=st.getBoundingClientRect();$("hero").style.transform=`rotateX(${-((e.clientY-r.top)/r.height-.5)*40}deg) rotateY(${((e.clientX-r.left)/r.width-.5)*50}deg)`};
+function tick(){const d=new Date(),s=d.getSeconds(),m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+ for(const [c,a] of [["h",h*30],["m",m*6],["s",s*6]])document.querySelectorAll(".dial ."+c).forEach(x=>x.style.transform=`rotate(${a}deg)`)}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>
